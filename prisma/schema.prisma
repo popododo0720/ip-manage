@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// 네트워크 대역 (여러 대역 지원)
+model Network {
+  id          String      @id @default(cuid())
+  name        String
+  subnet      String
+  gateway     String?
+  description String?
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+  ipAddresses IpAddress[]
+
+  @@map("network")
+}
+
+// IP 주소
+model IpAddress {
+  id           String   @id @default(cuid())
+  ip           String
+  category     String?
+  description  String?
+  accessMethod String?  @map("access_method")
+  username     String?
+  password     String?
+  webUrl       String?  @map("web_url")
+  webUsername  String?  @map("web_username")
+  webPassword  String?  @map("web_password")
+  note         String?
+  isUsed       Boolean  @default(false) @map("is_used")
+  networkId    String   @map("network_id")
+  network      Network  @relation(fields: [networkId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@unique([networkId, ip])
+  @@map("ip_address")
+}
